@@ -2,7 +2,9 @@
 
 ## Project Description
 
-Device Registry is a REST API application that allows users to manage registered devices through HTTP requests. The application uses Spring Boot and MySQL to validate, store, and retrieve device information.
+Device Registry is a REST API application that allows users to manage registered devices through HTTP requests.
+
+The application uses Spring Boot and MySQL to validate, store, and retrieve device information.
 
 ## Features
 
@@ -28,6 +30,17 @@ Device Registry is a REST API application that allows users to manage registered
 - Git and GitHub
 - Postman
 
+## Project Structure
+
+The application follows a layered architecture:
+
+- **Controller:** Handles HTTP requests and responses.
+- **Service:** Implements business logic, device registration, and validation.
+- **Repository:** Handles database operations using Spring Data JPA.
+- **Entity:** Represents the device table in the database.
+- **DTOs:** Define the request and response data structures.
+- **GlobalExceptionHandler:** Handles exceptions and returns appropriate HTTP status codes.
+
 ## Database
 
 The application uses a MySQL database named `device_registry_test`.
@@ -38,7 +51,9 @@ The `devices` table stores:
 - `device_name`: Device name.
 - `device_type`: Device type (RFID, IO, or CAMERA).
 
-Flyway manages database migrations. The migration files are located in:
+Flyway manages database migrations.
+
+The migration files are located in:
 
 `src/main/resources/db/migration/`
 
@@ -48,7 +63,7 @@ Flyway automatically executes pending migrations when the application starts and
 
 ### 1. Install the Requirements
 
-Install:
+Install the following tools:
 
 - Java JDK 21
 - Apache Maven
@@ -86,7 +101,7 @@ set DB_USERNAME=your_mysql_username
 set DB_PASSWORD=your_mysql_password
 ```
 
-Replace the example values with your own credentials.
+Replace the example values with your own MySQL credentials.
 
 These variables must be configured in the same terminal session used to run the application, or in the IntelliJ IDEA run configuration.
 
@@ -106,6 +121,10 @@ mvn spring-boot:run
 
 Make sure the environment variables are configured before starting the application.
 
+The API will be available at:
+
+`http://localhost:8080`
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
@@ -115,7 +134,7 @@ Make sure the environment variables are configured before starting the applicati
 | GET | `/api/devices/{id}` | Retrieve a device by ID |
 | GET | `/actuator/health` | Check application health |
 
-### Register a Device
+### 1. Register a Device
 
 **POST** `/api/devices`
 
@@ -129,32 +148,73 @@ Example JSON request:
 }
 ```
 
-Expected response: `201 Created`
+Expected response:
 
-### Retrieve All Devices
+`201 Created`
+
+### 2. Retrieve All Devices
 
 **GET** `/api/devices`
 
+Example request:
+
+```bash
+curl http://localhost:8080/api/devices
+```
+
 Returns the registered devices or an empty list if no devices exist.
 
-Expected response: `200 OK`
+Expected response:
 
-### Retrieve a Device by ID
+`200 OK`
+
+### 3. Retrieve a Device by ID
 
 **GET** `/api/devices/CAM-001`
+
+Example request:
+
+```bash
+curl http://localhost:8080/api/devices/CAM-001
+```
 
 Returns the requested device if it exists.
 
 - `200 OK`: Device found.
 - `404 Not Found`: Device does not exist.
 
-### Error Handling
+### 4. Error Handling
 
 The API handles invalid requests using appropriate HTTP status codes:
 
 - `400 Bad Request`: Required fields are empty or the device type is invalid.
 - `404 Not Found`: Requested device does not exist.
 - `409 Conflict`: Device ID already exists.
+
+**Example: Invalid Request**
+
+Request:
+
+```json
+{
+  "deviceCode": "CAM-002",
+  "deviceName": "",
+  "deviceType": "CAMERA"
+}
+```
+
+Expected response:
+
+`400 Bad Request`
+
+**Example: Duplicate Device ID**
+
+If a device with the ID `CAM-001` already exists, sending another registration request with the same ID will return:
+
+`409 Conflict`
+
+The comparison is case-insensitive, so `cam-001` is also considered a duplicate of `CAM-001`.
+
 ## Postman Collection
 
 The project includes a Postman collection file:
@@ -169,7 +229,15 @@ To test the API:
 4. Select the Postman collection JSON file.
 5. Send the available requests to test the API endpoints.
 
-The collection includes requests for device registration, retrieving devices, validation errors, duplicate device IDs, and application health.
+The collection includes requests for:
+
+- Device registration.
+- Retrieving all devices.
+- Searching for a device by ID.
+- Validation errors.
+- Duplicate device IDs.
+- Application health.
+
 ## Testing
 
 The application was tested manually using Postman and automatically using JUnit.
@@ -202,3 +270,35 @@ The following scenarios were tested using Postman:
 - Attempting to register a duplicate device ID.
 - Checking application health.
 - Verifying that device data persists after restarting the application.
+
+## Data Persistence Verification
+
+To verify that device data persists after restarting the application:
+
+1. Registered a device with the ID `CAM-001`.
+2. Stopped the Spring Boot application.
+3. Started the application again.
+4. Sent a GET request to `/api/devices/CAM-001`.
+5. Confirmed that the device was still available.
+
+The device data remained stored in the MySQL database after restarting the application.
+
+## Peer Review
+
+A teammate reviewed the README setup instructions and tested the provided API requests.
+
+**Feedback received:**
+- The setup instructions were clear, and the API requests worked as expected.
+
+**Changes made based on the feedback:**
+- No changes were needed.
+
+## Repository
+
+**GitHub Repository:**
+
+https://github.com/Layan-owera/device_registry_console
+
+
+
+
