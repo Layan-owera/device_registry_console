@@ -1,87 +1,204 @@
---Device Registry Console is a program that allows users to manage devices.
+# Device Registry REST API
 
---In this application, users can:
+## Project Description
 
--Add a device.
+Device Registry is a REST API application that allows users to manage registered devices through HTTP requests. The application uses Spring Boot and MySQL to validate, store, and retrieve device information.
 
--Search for a device.
+## Features
 
--Show all devices.
+- Register a new device.
+- Display all registered devices.
+- Search for a device using its ID.
+- Validate required fields.
+- Reject unsupported device types.
+- Prevent duplicate device IDs, regardless of letter case.
+- Store device information permanently in a MySQL database.
+- Monitor application health through Spring Boot Actuator.
 
--Exit the application.
+## Technologies Used
 
---Technologies Used
+- Java 21
+- Spring Boot 4.2.0
+- Apache Maven
+- Spring Data JPA
+- MySQL
+- Flyway
+- REST API
+- JUnit
+- Git and GitHub
+- Postman
 
-Java 21
+## Database
 
-Apache Maven
+The application uses a MySQL database named `device_registry_test`.
 
-Git and GitHub
+The `devices` table stores:
 
---Manual Testing Results
+- `device_code`: Device identifier (Primary Key).
+- `device_name`: Device name.
+- `device_type`: Device type (RFID, IO, or CAMERA).
 
-** Add Device
-1. Added a device with valid information.
-Result: Device added successfully!
+Flyway manages database migrations. The migration files are located in:
 
-2. Entered an empty device ID.
-Result: Please enter the ID correctly. The field is empty.
+`src/main/resources/db/migration/`
 
-3. Entered an unsupported device type.
-Result: The type should only be (RFID, IO, CAMERA). Please enter the type correctly.
+Flyway automatically executes pending migrations when the application starts and creates the required database table.
 
-4. Tried to add a device with an existing ID.
-Result: This ID is already exists.
+## Setup Instructions
 
-5. Tried to add a duplicate ID using different letter cases.
-Result: This ID is already exists.
+### 1. Install the Requirements
 
-** Show All Devices
-1. Displayed all registered devices.
-Result: All devices were displayed correctly.
+Install:
 
-2. Displayed the device list when it was empty.
-Result: There is no device in the list.
+- Java JDK 21
+- Apache Maven
+- Git
+- MySQL
 
-** Search for a Device
-1. Searched for an existing device.
-Result: The device details were displayed.
+### 2. Clone the Repository
 
-2. Searched for a device that does not exist.
-Result: No device found.
-
-3. Searched using an ID with different letter cases.
-Result: The matching device was displayed.
-
-4. Searched when the device list was empty.
-Result: There is no device in the list.
-
-**Menu and Input Handling
-1. Entered an invalid menu option (9).
-Result: Please Enter valid option.
-
-2. Entered text instead of a number (hello).
-Result: Invalid input! Please enter a number.
-
-3. Selected the Exit option (4).
-Result: You choose exit option.
-
-Test Results: All tests passed successfully.
-
---Setup Instructions
-
-Install Java JDK 21, Maven, and Git .
-
-Clone the repository:
-
+```bash
 git clone https://github.com/Layan-owera/device_registry_console.git
+```
 
-Open the project in IntelliJ IDEA.
+### 3. Open the Project
 
-Build the project:
+Open the cloned project using IntelliJ IDEA.
 
+### 4. Create the Database
+
+Create the MySQL database using a MySQL account that has permission to create databases:
+
+```sql
+CREATE DATABASE device_registry_test;
+```
+
+The application user must have permission to access this database.
+
+### 5. Configure Environment Variables
+
+Set the following environment variables with your MySQL credentials.
+
+**Windows CMD:**
+
+```cmd
+set DB_USERNAME=your_mysql_username
+set DB_PASSWORD=your_mysql_password
+```
+
+Replace the example values with your own credentials.
+
+These variables must be configured in the same terminal session used to run the application, or in the IntelliJ IDEA run configuration.
+
+### 6. Build and Run the Application
+
+Open CMD inside the project directory and build the project:
+
+```bash
 mvn clean package
+```
 
-Run the Main class to start the application
+Run the application using IntelliJ IDEA by running the `DeviceRegistryApplication` main class, or use:
 
+```bash
+mvn spring-boot:run
+```
 
+Make sure the environment variables are configured before starting the application.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/devices` | Register a new device |
+| GET | `/api/devices` | Retrieve all devices |
+| GET | `/api/devices/{id}` | Retrieve a device by ID |
+| GET | `/actuator/health` | Check application health |
+
+### Register a Device
+
+**POST** `/api/devices`
+
+Example JSON request:
+
+```json
+{
+  "deviceCode": "CAM-001",
+  "deviceName": "Gate Camera",
+  "deviceType": "CAMERA"
+}
+```
+
+Expected response: `201 Created`
+
+### Retrieve All Devices
+
+**GET** `/api/devices`
+
+Returns the registered devices or an empty list if no devices exist.
+
+Expected response: `200 OK`
+
+### Retrieve a Device by ID
+
+**GET** `/api/devices/CAM-001`
+
+Returns the requested device if it exists.
+
+- `200 OK`: Device found.
+- `404 Not Found`: Device does not exist.
+
+### Error Handling
+
+The API handles invalid requests using appropriate HTTP status codes:
+
+- `400 Bad Request`: Required fields are empty or the device type is invalid.
+- `404 Not Found`: Requested device does not exist.
+- `409 Conflict`: Device ID already exists.
+## Postman Collection
+
+The project includes a Postman collection file:
+
+`Device Registry REST API.postman_collection.json`
+
+To test the API:
+
+1. Start the Spring Boot application.
+2. Open Postman.
+3. Click Import.
+4. Select the Postman collection JSON file.
+5. Send the available requests to test the API endpoints.
+
+The collection includes requests for device registration, retrieving devices, validation errors, duplicate device IDs, and application health.
+## Testing
+
+The application was tested manually using Postman and automatically using JUnit.
+
+### Automated Testing Results
+
+Three automated tests were executed successfully:
+
+- Service test for unsupported device types.
+- Service test for duplicate device IDs.
+- API integration test for registering a device through the REST API.
+
+**Test execution command:**
+
+```bash
+mvn clean test
+```
+
+**Result:** All 3 tests passed successfully.
+
+### Manual API Testing
+
+The following scenarios were tested using Postman:
+
+- Registering a valid device.
+- Retrieving all registered devices.
+- Searching for an existing device.
+- Searching for a non-existing device.
+- Registering a device with empty required fields.
+- Attempting to register a duplicate device ID.
+- Checking application health.
+- Verifying that device data persists after restarting the application.
