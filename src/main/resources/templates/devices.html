@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Device Registry</title>
+
+    <!-- CSRF Token -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+
+    <!-- CSRF Header Name -->
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
+
+<body>
+
+<h1>Device Registry</h1>
+
+<button id="refreshButton" type="button">
+    Refresh Devices
+</button>
+
+<p id="loadingMessage" hidden>Loading devices...</p>
+<p id="emptyMessage" hidden>No devices found.</p>
+<p id="errorMessage" hidden></p>
+
+<ul id="deviceList"></ul>
+
+<hr>
+
+<div th:if="${isAdmin}">
+
+    <h2>Add Device</h2>
+
+    <form id="deviceForm">
+
+        <label for="deviceName">Name</label>
+        <input type="text" id="deviceName">
+
+        <p id="nameError" hidden></p>
+
+        <label for="deviceCode">Code</label>
+        <input type="text" id="deviceCode">
+
+        <label for="deviceType">Type</label>
+        <input type="text" id="deviceType">
+
+        <button type="submit">Add Device</button>
+
+    </form>
+
+    <p id="formMessage" hidden></p>
+
+</div>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+
+<script th:src="@{/devices.js}"></script>
+
+</body>
+</html>
