@@ -1,12 +1,15 @@
 package org.example;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public class RequestDeviceDTO {
 
     @NotBlank(message = "Device code cannot be empty or contain only spaces. Please enter a valid device code.")
     private String deviceCode;
 
+    @Size(min =3,message = "Please Enter name more than 2 chrater")
     @NotBlank(message = "Device name cannot be empty or contain only spaces. Please enter the device name.")
     private String deviceName;
 

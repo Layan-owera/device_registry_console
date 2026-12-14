@@ -11,10 +11,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 public class DeviceController {
+   /* private static final Logger log =
+            LoggerFactory.getLogger(MyApplication.class);*/
     private final DeviceService2 service;
     public  DeviceController(DeviceService2 service){
         this.service=service;
@@ -60,6 +63,5 @@ public class DeviceController {
 
         return ResponseEntity.notFound().build();
     }
-
 
 }
